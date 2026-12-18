@@ -84,7 +84,7 @@
   <li>
     Clone this repository and enter the folder:
     <pre><code>`git clone https://github.com/zmarlin/microlearner.git`
-cd microlearner</code></pre>
+`cd microlearner`</code></pre>
   </li>
   <li>
     Build and start the container:
