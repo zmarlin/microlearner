@@ -1,4 +1,5 @@
 Microlearner
+
 A lightweight, 100% local micro-learning web application designed to run smoothly on CPU-only hardware using Docker and local Ollama.
 
 Features
@@ -30,4 +31,5 @@ ollama pull llama3.2:3b
 Start the application container:
 docker compose up -d --build
 Open http://localhost:8000 in your browser.
-                                             Microlearner • 100% Local & Offline AI Learning Companion
+                                             
+                              Microlearner • 100% Local & Offline AI Learning Companion
