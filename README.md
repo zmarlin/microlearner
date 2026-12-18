@@ -21,11 +21,16 @@ Persistent SQLite storage for reviewing past lessons and launching follow-on top
 Tech Stack
 
 Layer	        Technology	Role
+
 Backend	      Python, FastAPI, SQLite	API orchestration, TTS synthesis, and persistent lesson history
 Frontend	    Vanilla HTML/CSS/JS, Mermaid.js	Zero-build UI, audio/text switcher, and local SVG diagrams
+
 LLM	          Local Ollama (llama3.2:3b)	Offline lesson, quiz, Q&A, and diagram generation
+
 Audio	Piper   TTS (en_US-lessac-medium)	Fast, offline CPU-friendly neural speech synthesis
+
 Container	    Docker Compose (CPU-only)	Single-command deployment with local volume storage
+
 
 Quick Start
 
