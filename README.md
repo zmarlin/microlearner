@@ -67,16 +67,31 @@
 
 <h2>Quick Start</h2>
 
-<ol>
+<h3>Prerequisites</h3>
+<ul>
+  <li>Docker Desktop (or Docker Engine + Compose)</li>
   <li>
-    Ensure <a href="https://ollama.com">Ollama</a> is running locally on your machine with <code>llama3.2:3b</code> pulled:
+    Local <a href="https://ollama.com">Ollama</a> running on your host with <code>llama3.2:3b</code> pulled:
     <pre><code>ollama pull llama3.2:3b</code></pre>
   </li>
   <li>
-    Start the application container:
+    <strong>Windows Users:</strong> Set <code>OLLAMA_HOST=0.0.0.0:11434</code> in your system environment variables and restart Ollama so Docker can reach it via <code>host.docker.internal</code>.
+  </li>
+</ul>
+
+<h3>Installation</h3>
+<ol>
+  <li>
+    Clone this repository and enter the folder:
+    <pre><code>git clone https://github.com
+cd microlearner</code></pre>
+  </li>
+  <li>
+    Build and start the container:
     <pre><code>docker compose up -d --build</code></pre>
   </li>
   <li>
-    Open <code>http://localhost:8000</code> in your browser.
+    Visit <a href="http://localhost:8000"><code>http://localhost:8000</code></a> in your browser.
   </li>
 </ol>
+
