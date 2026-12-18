@@ -1,0 +1,15 @@
+﻿# Local runtime data (SQLite DB and generated WAV audio)
+data/
+*.db
+*.wav
+
+# Python & IDE files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vscode/
+.idea/
+
+# PowerShell helper scripts
+*.ps1

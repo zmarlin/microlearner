@@ -1,0 +1,297 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>microlearner</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <style>
+        :root { --bg: #f8fafc; --card: #ffffff; --primary: #2563eb; --text: #1e293b; --muted: #64748b; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; min-height: 100vh; }
+        aside { width: 280px; background: #f1f5f9; border-right: 1px solid #e2e8f0; padding: 20px; box-sizing: border-box; }
+        main { flex: 1; max-width: 800px; margin: 0 auto; padding: 40px 24px; }
+        .card { background: var(--card); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        input[type="text"], textarea, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; box-sizing: border-box; margin-top: 8px; }
+        button { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+        button:hover { opacity: 0.9; }
+        button.secondary { background: #e2e8f0; color: var(--text); }
+        .pill { display: inline-block; background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 20px; font-size: 14px; margin: 4px; cursor: pointer; }
+        .pill:hover { background: #dbeafe; }
+        .hidden { display: none; }
+        .history-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px; border-radius: 8px; cursor: pointer; margin-bottom: 6px; font-size: 14px; gap: 8px; }
+        .history-item:hover { background: #e2e8f0; }
+        .history-info { flex: 1; }
+        .del-btn { background: transparent; color: #94a3b8; padding: 2px 6px; margin: 0; font-size: 14px; border-radius: 4px; }
+        .del-btn:hover { background: #fee2e2; color: #ef4444; }
+        .mode-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; background: #f1f5f9; padding: 10px; border-radius: 8px; }
+        .quiz-opt { display: block; width: 100%; text-align: left; background: #f8fafc; color: var(--text); border: 1px solid #cbd5e1; margin-top: 8px; }
+        .correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .loader { color: var(--primary); font-weight: 600; margin-top: 12px; }
+        .section-block { margin-top: 22px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+    </style>
+</head>
+<body>
+
+<aside>
+    <h3 style="margin-top:0;">Past Lessons</h3>
+    <button onclick="resetApp()" style="width:100%; margin-bottom:16px;">+ New Topic</button>
+    <div id="history-list"></div>
+</aside>
+
+<main>
+    <div id="step-topic" class="card">
+        <h2>What do you want to learn today?</h2>
+        <input type="text" id="topic-input" placeholder="e.g., How coffee is roasted, Docker networking, Stoicism...">
+        <button onclick="scopeTopic()">Next</button>
+        <div id="loader-1" class="loader hidden">Thinking of ways to focus your lesson...</div>
+    </div>
+
+    <div id="step-scope" class="card hidden">
+        <h2 id="scope-title">Narrow Your Focus</h2>
+        <p style="color:var(--muted);">Answer any of these to tailor your 5-10 minute lesson:</p>
+        <ul id="scope-questions"></ul>
+        <textarea id="specifics-input" rows="2" placeholder="Type what you would like to focus on..."></textarea>
+        
+        <p style="color:var(--muted); margin-bottom:6px;">Not sure? Click a suggestion below:</p>
+        <div id="scope-suggestions"></div>
+
+        <h3 style="margin-top:24px;">How would you like to learn?</h3>
+        <select id="method-select">
+            <option value="quiz">Short Lesson + Quick Quiz</option>
+            <option value="summary">Short Lesson + Major Points to Remember</option>
+            <option value="qa">Short Lesson + Interactive Q&A</option>
+        </select>
+
+        <button onclick="generateLesson()">Start 5-10 Min Lesson</button>
+        <div id="loader-2" class="loader hidden">Building your lesson, visual diagram, and audio (takes ~20-40s on CPU)...</div>
+    </div>
+
+    <div id="step-lesson" class="hidden">
+        <div class="mode-bar">
+            <strong>Format:</strong>
+            <button class="secondary" style="margin:0;" onclick="setFormat('both')">Audio + Text</button>
+            <button class="secondary" style="margin:0;" onclick="setFormat('audio')">Audio Only</button>
+            <button class="secondary" style="margin:0;" onclick="setFormat('text')">Text Only</button>
+        </div>
+
+        <div class="card">
+            <h1 id="lesson-title" style="margin-top:0;"></h1>
+            <div id="audio-container">
+                <audio id="lesson-audio" controls style="width:100%; margin: 12px 0;"></audio>
+            </div>
+            
+            <div id="diagram-container" style="background:#f8fafc; padding:16px; border-radius:8px; margin:16px 0; text-align:center;">
+                <div class="mermaid" id="mermaid-box"></div>
+            </div>
+
+            <div id="lesson-text"></div>
+        </div>
+
+        <div id="reinforcement-card" class="card"></div>
+
+        <div class="card">
+            <h3>Continue Learning (Follow-On Lessons)</h3>
+            <div id="followup-pills"></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    mermaid.initialize({ startOnLoad: false, theme: 'default' });
+    let currentLessonId = null;
+    let currentTopic = "";
+
+    async function loadHistory() {
+        const res = await fetch('/api/history');
+        const items = await res.json();
+        const container = document.getElementById('history-list');
+        if (!items.length) {
+            container.innerHTML = `<p style="color:var(--muted); font-size:13px;">No saved lessons yet.</p>`;
+            return;
+        }
+        container.innerHTML = items.map(item => `
+            <div class="history-item" onclick="loadSavedLesson('${item.id}')">
+                <div class="history-info">
+                    <strong>${item.topic}</strong><br>
+                    <span style="color:var(--muted); font-size:12px;">${item.specifics}</span>
+                </div>
+                <button class="del-btn" title="Delete lesson" onclick="deleteLesson(event, '${item.id}')">&#x2715;</button>
+            </div>
+        `).join('');
+    }
+
+    async function deleteLesson(event, id) {
+        event.stopPropagation();
+        await fetch(`/api/lesson/${id}`, { method: 'DELETE' });
+        if (currentLessonId === id) {
+            currentLessonId = null;
+            resetApp();
+        }
+        loadHistory();
+    }
+
+    function resetApp() {
+        document.getElementById('step-topic').classList.remove('hidden');
+        document.getElementById('step-scope').classList.add('hidden');
+        document.getElementById('step-lesson').classList.add('hidden');
+        document.getElementById('topic-input').value = '';
+    }
+
+    async function scopeTopic() {
+        currentTopic = document.getElementById('topic-input').value.trim();
+        if (!currentTopic) return;
+        document.getElementById('loader-1').classList.remove('hidden');
+
+        const res = await fetch('/api/scope', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic: currentTopic })
+        });
+        const data = await res.json();
+        document.getElementById('loader-1').classList.add('hidden');
+
+        document.getElementById('scope-questions').innerHTML = data.questions.map(q => `<li>${q}</li>`).join('');
+        document.getElementById('scope-suggestions').innerHTML = data.suggestions.map(s => 
+            `<span class="pill" onclick="document.getElementById('specifics-input').value='${s.replace(/'/g, "\\'")}'">${s}</span>`
+        ).join('');
+
+        document.getElementById('step-topic').classList.add('hidden');
+        document.getElementById('step-scope').classList.remove('hidden');
+    }
+
+    async function generateLesson() {
+        const specifics = document.getElementById('specifics-input').value.trim() || "General overview and key fundamentals";
+        const method = document.getElementById('method-select').value;
+        document.getElementById('loader-2').classList.remove('hidden');
+
+        const res = await fetch('/api/generate-lesson', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic: currentTopic, specifics, method })
+        });
+        const result = await res.json();
+        document.getElementById('loader-2').classList.add('hidden');
+
+        renderLesson(result.id, method, result.data, result.audio_url);
+        loadHistory();
+    }
+
+    async function loadSavedLesson(id) {
+        const res = await fetch(`/api/lesson/${id}`);
+        const result = await res.json();
+        currentTopic = result.topic;
+        renderLesson(result.id, result.method, result.data, result.audio_url);
+    }
+
+    async function renderLesson(id, method, data, audioUrl) {
+        currentLessonId = id;
+        document.getElementById('step-topic').classList.add('hidden');
+        document.getElementById('step-scope').classList.add('hidden');
+        document.getElementById('step-lesson').classList.remove('hidden');
+
+        document.getElementById('lesson-title').innerText = data.title;
+        document.getElementById('lesson-audio').src = audioUrl;
+
+        const sections = data.sections || [];
+        document.getElementById('lesson-text').innerHTML = sections.map(s => `
+            <div class="section-block">
+                <h3 style="margin-top:0;">${s.heading}</h3>
+                <div style="line-height:1.65; white-space:pre-line;">${s.body}</div>
+            </div>
+        `).join('');
+
+        const diagramContainer = document.getElementById('diagram-container');
+        const mermaidBox = document.getElementById('mermaid-box');
+
+        let cleanDiagram = (data.mermaid_diagram || "")
+            .replace(/```mermaid/gi, "")
+            .replace(/```/g, "")
+            .replace(/\\n/g, "\n")
+            .trim();
+
+        cleanDiagram = cleanDiagram.replace(/([A-Za-z0-9_]+)\[([^"\[\]]+)\]/g, (_, nodeId, label) => {
+            return `${nodeId}["${label.replace(/"/g, "'")}"]`;
+        });
+
+        if (!cleanDiagram) {
+            diagramContainer.classList.add('hidden');
+        } else {
+            try {
+                const renderId = 'mermaid-svg-' + Date.now();
+                const { svg } = await mermaid.render(renderId, cleanDiagram);
+                mermaidBox.innerHTML = svg;
+                diagramContainer.classList.remove('hidden');
+            } catch (e) {
+                console.warn("Diagram skipped due to LLM syntax:", e, cleanDiagram);
+                diagramContainer.classList.add('hidden');
+            }
+        }
+
+        const rCard = document.getElementById('reinforcement-card');
+        if (method === 'quiz' && data.quiz) {
+            rCard.innerHTML = `<h3>Quick Knowledge Check</h3>` + data.quiz.map((q, qIdx) => `
+                <div style="margin-bottom:16px;">
+                    <p><strong>${qIdx + 1}. ${q.question}</strong></p>
+                    ${q.options.map((opt, oIdx) => `
+                        <button class="quiz-opt" onclick="checkAnswer(this, ${oIdx === q.answer_index}, '${q.explanation.replace(/'/g, "\\'")}')">${opt}</button>
+                    `).join('')}
+                    <p class="feedback" style="font-size:14px; color:var(--muted); margin-top:6px;"></p>
+                </div>
+            `).join('');
+        } else if (method === 'summary' && data.major_points) {
+            rCard.innerHTML = `<h3>Major Points to Remember</h3><ul>` + 
+                data.major_points.map(pt => `<li style="margin-bottom:8px;">${pt}</li>`).join('') + `</ul>`;
+        } else {
+            const starters = (data.starter_qa || []).map(item => `<p><strong>Q: ${item.q}</strong><br>A: ${item.a}</p>`).join('');
+            rCard.innerHTML = `
+                <h3>Lesson Q&A</h3>
+                <div id="qa-thread">${starters}</div>
+                <input type="text" id="qa-input" placeholder="Ask a question about this lesson...">
+                <button onclick="askFollowupQuestion()">Ask</button>
+            `;
+        }
+
+        document.getElementById('followup-pills').innerHTML = (data.follow_ups || []).map(f => 
+            `<span class="pill" onclick="startFollowUp('${f.replace(/'/g, "\\'")}')">Next: ${f} &rarr;</span>`
+        ).join('');
+    }
+
+    function checkAnswer(btn, isCorrect, explanation) {
+        btn.classList.add(isCorrect ? 'correct' : 'wrong');
+        btn.parentElement.querySelector('.feedback').innerText = (isCorrect ? "Correct! " : "Not quite. ") + explanation;
+    }
+
+    async function askFollowupQuestion() {
+        const q = document.getElementById('qa-input').value.trim();
+        if (!q) return;
+        document.getElementById('qa-input').value = '';
+        const thread = document.getElementById('qa-thread');
+        thread.innerHTML += `<p><strong>You: ${q}</strong><br><em>Thinking...</em></p>`;
+
+        const res = await fetch('/api/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ lesson_id: currentLessonId, question: q })
+        });
+        const data = await res.json();
+        thread.lastElementChild.innerHTML = `<strong>You: ${q}</strong><br>A: ${data.answer}`;
+    }
+
+    function startFollowUp(nextSpecifics) {
+        document.getElementById('step-lesson').classList.add('hidden');
+        document.getElementById('step-scope').classList.remove('hidden');
+        document.getElementById('specifics-input').value = nextSpecifics;
+    }
+
+    function setFormat(mode) {
+        document.getElementById('audio-container').classList.toggle('hidden', mode === 'text');
+        document.getElementById('lesson-text').classList.toggle('hidden', mode === 'audio');
+    }
+
+    loadHistory();
+</script>
+</body>
+</html>
+
+
