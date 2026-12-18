@@ -72,7 +72,7 @@
   <li>Docker Desktop (or Docker Engine + Compose)</li>
   <li>
     Local <a href="https://ollama.com">Ollama</a> running on your host with <code>llama3.2:3b</code> pulled:
-    <pre><code>ollama pull llama3.2:3b</code></pre>
+    <pre><code>`ollama pull llama3.2:3b`</code></pre>
   </li>
   <li>
     <strong>Windows Users:</strong> Set <code>OLLAMA_HOST=0.0.0.0:11434</code> in your system environment variables and restart Ollama so Docker can reach it via <code>host.docker.internal</code>.
@@ -83,15 +83,15 @@
 <ol>
   <li>
     Clone this repository and enter the folder:
-    <pre><code>git clone https://github.com
+    <pre><code>`git clone https://github.com/zmarlin/microlearner.git`
 cd microlearner</code></pre>
   </li>
   <li>
     Build and start the container:
-    <pre><code>docker compose up -d --build</code></pre>
+    <pre><code>`docker compose up -d --build`</code></pre>
   </li>
   <li>
-    Visit <a href="http://localhost:8000"><code>http://localhost:8000</code></a> in your browser.
+    Visit <a href="http://localhost:8000"><code>`http://localhost:8000`</code></a> in your browser.
   </li>
 </ol>
 
